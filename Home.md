@@ -2,7 +2,7 @@ Welcome to the cubits wiki!
 
 This project is a work in progress. My mission is to implement a number of working pieces to this project overtime.
 
-The goal is to implement both client and server based components that will provide a complete rubiks cube implementation online with support for:
+The goal is to implement both client and server based components that will provide a complete rubiks cube implementation online with support that will include but is not limited to:
 
 - Seperated modules for client and server components
 - [A react based website](https://rubiks.markforster.info/) for users to solve a rubiks cube
