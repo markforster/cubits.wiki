@@ -1,144 +1,44 @@
-> [!NOTE]  
-> This is currently a place to brain dump my thinking. Once I've fleshed out an algorithm for handling orientation I'll tidy up this document
+1) We start by getting the layer normal (Vertext) for a colour.. Lets say the colour was white. By default that would be at the top.
+2) We then get the target normal (vertex) for the side we want to move to! Let say Left side.
 
-## Latest Thoughts 22/11/23 @ 21:43
-1) Take the Colour
-2) Get the layer normal for the colour
-3) Get the vertex for the target normal (Top, Bottom etc...)
+That gives us CN[ 0, 2, 0 ] and a TN[ -2, 0, 0]. 
 
-// CN[X, 0, 0] > TN[0, X, 0] = ROLL
+3) We then convert these to masks: CN[ 0, X, 0] and TN[ X, 0, 0] as follows:
 
-// CN[0, X, 0] > TN[0, X, 0] = PITCH | ROLL(IF 90)
+// CN[ X, 0, 0 ] > TN[ 0, X, 0 ] = ROLL                // We Can lock [ 0, 0, X ]
 
-// CN[0, 0, X] > TN[0, X, 0] = PITCH
+// CN[ 0, X, 0 ] > TN[ 0, X, 0 ] = PITCH | ROLL(IF 90) // We Can lock [ X, 0, X ]
 
-// CN[X, 0, 0] > TN[X, 0, 0] = ROLL | YAW(IF 90)
+// CN[ 0, 0, X ] > TN[ 0, X, 0 ] = PITCH               // We Can lock [ X, 0, 0 ]
 
-// CN[0, X, 0] > TN[X, 0, 0] = ROLL
 
-// CN[0, 0, X] > TN[X, 0, 0] = YAW
+// CN[ 0, X, 0 ] > TN[ X, 0, 0 ] = ROLL                // We Can lock [ 0, 0, X ]
 
-// CN[X, 0, 0] > TN[0, 0, X] = YAW
+// CN[ X, 0, 0 ] > TN[ X, 0, 0 ] = ROLL | YAW(IF 90)   // We Can lock [ 0, X, X ]
 
-// CN[0, X, 0] > TN[0, 0, X] = ROLL
+// CN[ 0, 0, X ] > TN[ X, 0, 0 ] = YAW                 // We Can lock [ 0, X, 0 ]
 
-// CN[0, 0, X] > TN[0, 0, X] = YAW | ROLL (IF 90)
 
-## Thinking through the problem
+// CN[ X, 0, 0 ] > TN[ 0, 0, X ] = YAW                 // We Can lock [ 0, X, 0 ]
 
-Rough Idea of how the ICube interface would want to implement orientation OR how a direct call to [orientFaceToDirection](https://github.com/markforster/cubits/blob/3-implement-orientation-to-allow-cube-to-be-oriented-around-any-2-faces/src/lib/orientateFaceToDirection.ts) might look
+// CN[ 0, 0, X ] > TN[ 0, 0, X ] = YAW | PITCH (IF 90) // We Can lock [ X, X, 0 ]
 
-### Requirements
-Get the normal for a colour
+// CN[ 0, X, 0 ] > TN[ 0, 0, X ] = PITCH               // We Can lock [ X, 0, 0 ]
 
-Move <Some Colour> to some <Normal> without disturbing <Normal <Some Colour>>
-Move <Some Colour> to some <Normal<Some Colour>> without disturbing <Normal <Some Colour>>
+According to these rules it would mean that the only component of a vertex we could lock would be R[ 0, 0, X ]. This is our Result Mask (R)
 
-Checks normals and throws exception if not possible!!
-MOvements can be overridden but could throw exception
-Colours and Normals should always be determined porgrammatically!
+If a Normal was provided as a lock and it does not match that mask ^^ (R) then we can either throw an exception OR ignore it!?
 
-If no disturbance provided assume keep front face!
-If no disturbance provided and MUST disturb FF, do it!
+Example 1:
+// R[ X, 0, 0] & R[ 0, 0, X] are not compatible
+// R[ X, 0, 0] & R[ 0, X, X] are not compatible
+// R[ X, 0, 0] & R[ X, 0, 0] are compatible
 
-The below assumes
-a) We'd determine what the current front face is to prioritise it!
+Example 2:
 
-### Various states the cube can be in, implied actions and outcomes
+Given CN[ 0, X, 0 ] > TN[ X, 0, 0 ] = R[ 0, 0, X ]
 
-#### Orientation : W @ U / G @ F / O @ L
+Only directly opposite faces provide 2 components of a vertex that can be available to lock. so if we lock 1 we remove it from the mask and that would leave the remaining as the only option to move...
 
-Move W L(R) / DD Yellow - Will throw error!
+WIP...
 
-Move W L(R) - Will choose Roll to preserve F
-
-Move W L(R) / DD G - Will Roll to preserve G @ F
-
-Move W L(R) / DD B - Will Roll to preserve B @ B
-
-Move W F(B) / DD G - Error? or override!?
-
-Move W D - will Roll to preserve F
-
-Move W D / DD G will Roll to preserve G @ F
-
-Move W D / DD B will Roll to preserve B @ B
-
-Move W D / DD O will Pitch to preserve O @ L
-
-Move W D / DD R will Pitch to preserve R @ R
-
-#### Orientation : W @ F / B @ T / O @ L
-
-Move W L(R) / DD Yellow - Will throw error!
-
-Move W L(R) - Will Roll as W @ F. only way to go!
-
-Move W L(R) / DD G - Irrelevant as W @ F so will Roll! only way to go!
-
-Move W L(R) / DD B - Irrelevant as W @ F so will Roll! only way to go!
-
-Move W F(B) / DD G - Will Roll to keep G @ B
-
-Move W F(B) / DD B - Will Roll to keep G @ B
-
-Move W D - will Pitch as W @ F. only way to go!
-
-Move W D / DD G - Throw error!
-
-Move W D / DD B - Throw error!
-
-Move W D / DD O will Pitch to preserve O @ L
-
-Move W D / DD R will Pitch to preserve R @ R
-
-#### Orientation : W @ L / B @ T / R @ F
-
-Move W L - Ignored already there
-
-Move W R - Will ROLL to not D R @ F
-
-Move W R / DD R(O) - Will ROLL to not D R @ F (O @ B)
-
-Move W R / DD B(G) - Will YAW to not D B @ U (G @ D)
-
-Move W D - Will ROLL to not D R @ F
-
-Move W D / DD R(O) - Will ROLL to not D R @ F (O @ B)
-
-Move W U - Will ROLL to not D R @ F
-
-Move W U / DD R(O) - Will ROLL to not D R @ F (O @ B)
-
-Move W U / DD B(G) - Throws error as Blue is at top (or green)
-
-Move W F - Moves to F - requires YAW
-
-Move W B - Moves to B - requires YAW
-
-#### Rules should apply to ANY colour!!!
-
-Colour should be converted into normal to do operations on! stop referring to colour
-
-However, optional to say "move white to red"
-
-If its possible i.e. its not yellow then should move it!
-
-However, optional to say "move white to red DD B" would roll! if W@F, B@U, O@L
-
-However, optional to say "move white to red DD B" would pitch! if W@F, B@L, O@D
-
-#### Assume white at front / Red on top
-Move White Top > ? and DD > Yellow.. throws exception as yellow will always be disturbed!
-
-Move White Left > ? and DD > Yellow.. throws exception as yellow will always be disturbed!
-
-Move White Right > ? and DD > Yellow.. throws exception as yellow will always be disturbed!
-
-Move White Bottom > ? and DD > Yellow.. throws exception as yellow will always be disturbed!
-
-Move White Back > ? and DD > Yellow.. throws exception as yellow will always be disturbed!
-
-Move White > Left
-
-Move White > Top & DD > Blue
