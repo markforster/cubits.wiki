@@ -1,6 +1,23 @@
 > [!NOTE]  
 > This is currently a place to brain dump my thinking. Once I've fleshed out an algorithm for handling orientation I'll tidy up this document
 
+## Latest Thoughts 22/11/23 @ 21:43
+1) Take the Colour
+2) Get the layer normal for the colour
+3) Get the vertex for the target normal (Top, Bottom etc...)
+
+// CN[X, 0, 0] > TN[0, X, 0] = ROLL
+// CN[0, X, 0] > TN[0, X, 0] = PITCH | ROLL(IF 90)
+// CN[0, 0, X] > TN[0, X, 0] = PITCH
+
+// CN[X, 0, 0] > TN[X, 0, 0] = ROLL | YAW(IF 90)
+// CN[0, X, 0] > TN[X, 0, 0] = ROLL
+// CN[0, 0, X] > TN[X, 0, 0] = YAW
+
+// CN[X, 0, 0] > TN[0, 0, X] = YAW
+// CN[0, X, 0] > TN[0, 0, X] = ROLL
+// CN[0, 0, X] > TN[0, 0, X] = YAW | ROLL (IF 90)
+
 ## Thinking through the problem
 
 Rough Idea of how the ICube interface would want to implement orientation OR how a direct call to [orientFaceToDirection](https://github.com/markforster/cubits/blob/3-implement-orientation-to-allow-cube-to-be-oriented-around-any-2-faces/src/lib/orientateFaceToDirection.ts) might look
