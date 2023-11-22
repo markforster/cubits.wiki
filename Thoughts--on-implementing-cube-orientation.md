@@ -3,6 +3,15 @@
 
 That gives us CN[ 0, 2, 0 ] and a TN[ -2, 0, 0]. 
 
+2.5) Some points amount what constitutes a Pitch, Roll or Yaw
+
+[ X, X, 0 ] = ROLL
+[ 0, X, 0 ] = PITCH | ROLL ! YAW
+[ 0, X, X ] = PITCH
+[ X, 0, 0 ] = ROLL | YAW ! PITCH
+[ X, 0, X ] = YAW
+[ 0, 0, X ] = PITCH | YAW ! ROLL
+
 3) We then convert these to masks: CN[ 0, X, 0] and TN[ X, 0, 0] as follows:
 
 // CN[ X, 0, 0 ] > TN[ 0, X, 0 ] = ROLL                // We Can lock [ 0, 0, X ]
