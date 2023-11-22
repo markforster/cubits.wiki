@@ -31,7 +31,9 @@ If a Normal was provided as a lock and it does not match that mask ^^ (R) then w
 
 Example 1:
 // R[ X, 0, 0] & R[ 0, 0, X] are not compatible
+
 // R[ X, 0, 0] & R[ 0, X, X] are not compatible
+
 // R[ X, 0, 0] & R[ X, 0, 0] are compatible
 
 Example 2:
@@ -40,5 +42,5 @@ Given CN[ 0, X, 0 ] > TN[ X, 0, 0 ] = R[ 0, 0, X ]
 
 Only directly opposite faces provide 2 components of a vertex that can be available to lock. so if we lock 1 we remove it from the mask and that would leave the remaining as the only option to move...
 
-WIP...
+WIP... @markforster to finish
 
