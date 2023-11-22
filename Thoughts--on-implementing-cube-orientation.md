@@ -7,15 +7,21 @@
 3) Get the vertex for the target normal (Top, Bottom etc...)
 
 // CN[X, 0, 0] > TN[0, X, 0] = ROLL
+
 // CN[0, X, 0] > TN[0, X, 0] = PITCH | ROLL(IF 90)
+
 // CN[0, 0, X] > TN[0, X, 0] = PITCH
 
 // CN[X, 0, 0] > TN[X, 0, 0] = ROLL | YAW(IF 90)
+
 // CN[0, X, 0] > TN[X, 0, 0] = ROLL
+
 // CN[0, 0, X] > TN[X, 0, 0] = YAW
 
 // CN[X, 0, 0] > TN[0, 0, X] = YAW
+
 // CN[0, X, 0] > TN[0, 0, X] = ROLL
+
 // CN[0, 0, X] > TN[0, 0, X] = YAW | ROLL (IF 90)
 
 ## Thinking through the problem
